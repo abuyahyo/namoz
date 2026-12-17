@@ -81,3 +81,10 @@ A minimal always-on-top Windows widget showing Islamic prayer times for any city
 **Setup:** clone to `%USERPROFILE%\PrayerWidget\`, run `start.vbs`. See above for the optional auto-start shortcut.
 
 **Stack:** Windows PowerShell 5.1+, WPF, Aladhan API, Nunito font (bundled).
+
+
+## Хавфсиз ўрнатиш ва муҳим эслатмалар
+
+- **Хавфсиз ўрнатиш:** интернетдан олинган скриптни тўғридан-тўғри ишга туширишдан олдин уни юклаб олиб, мазмунини кўриб чиқиш тавсия этилади.
+- **Вақтлар фарқи:** намоз вақтлари ҳисоблаш усулига қараб маҳаллий тақвимдан фарқ қилиши мумкин.
+- **Офлайн кэш:** интернет уланганда вақтлар кэшда янгиланади.
