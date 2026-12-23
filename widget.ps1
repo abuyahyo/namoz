@@ -128,8 +128,7 @@ function Get-Timings {
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" SizeToContent="WidthAndHeight"
         ResizeMode="NoResize" WindowStartupLocation="Manual"
-        UseLayoutRounding="True" SnapsToDevicePixels="True"
-        FontFamily="file:///C:/Users/abu_y/PrayerWidget/fonts/#Nunito">
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
   <Window.Resources>
     <Style x:Key="IconButton" TargetType="Button">
       <Setter Property="Background" Value="Transparent"/>
@@ -196,6 +195,9 @@ function Get-Timings {
 
 $reader        = New-Object System.Xml.XmlNodeReader $xaml
 $script:Window = [Windows.Markup.XamlReader]::Load($reader)
+$fontUri = ([Uri]((Join-Path $PSScriptRoot 'fonts').TrimEnd('\') + '\')).AbsoluteUri + '#Nunito'
+$script:FontFamily = New-Object System.Windows.Media.FontFamily $fontUri
+$script:Window.FontFamily = $script:FontFamily
 
 $script:TimesPanel    = $script:Window.FindName('TimesPanel')
 $script:BtnClose      = $script:Window.FindName('BtnClose')
@@ -227,8 +229,7 @@ function Show-SettingsDialog {
         Title="Созламалар" Width="320" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
-        WindowStartupLocation="CenterScreen"
-        FontFamily="file:///C:/Users/abu_y/PrayerWidget/fonts/#Nunito">
+        WindowStartupLocation="CenterScreen">
   <Window.Resources>
     <Style x:Key="FilledButton" TargetType="Button">
       <Setter Property="BorderThickness" Value="0"/>
@@ -291,6 +292,7 @@ function Show-SettingsDialog {
 '@
     $reader = New-Object System.Xml.XmlNodeReader $dlgXaml
     $dlg = [Windows.Markup.XamlReader]::Load($reader)
+    $dlg.FontFamily = $script:FontFamily
     $cityBox    = $dlg.FindName('CityBox')
     $countryBox = $dlg.FindName('CountryBox')
     $btnSave    = $dlg.FindName('BtnSave')

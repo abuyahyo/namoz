@@ -1,90 +1,47 @@
-# Namoz — Windows desktop namoz vaqtlari vidjeti
+# Namoz — Windows Desktop Vidjeti
 
-Toza, doim ko'rinib turuvchi (always-on-top) Windows vidjeti — istalgan shahar uchun namoz vaqtlari, jonli countdown va Sajda uslubidagi dizayn bilan. PowerShell + WPF, hech qanday muhit o'rnatish kerak emas.
+Windows ish stoli uchun **PowerShell + WPF** va **VBScript** asosida yaratilgan yengil, tashqi kutubxonalarsiz namoz vaqtlari vidjeti.
 
-<p align="center">
-  <img src="screenshot.png" alt="Namoz widget" width="280"/>
-</p>
+[screenshot.png]
 
-## Xususiyatlari
+## Asosiy imkoniyatlar
 
-- **Istalgan shahar** — sozlamalar oynasidan shahar va davlatni o'zgartirib turish (Aladhan API, 5 mln+ joy)
-- **Avto hisoblash usuli** — davlatga qarab method tanlanadi (Egyptian, Saudi Umm Al-Qura, Russia SAMR, Diyanet va h.k.)
-- **Jonli countdown** — keyingi namozgacha qolgan vaqt har soniyada yangilanadi (HH:MM:SS)
-- **Faol pill** — hozir ichida bo'lgan namoz vaqti ajratiladi
-- **Singleton** — vidjet faqat bitta nusxada ishlaydi
-- **Joylashuvni eslab qolish** — tortib qo'ygan joy `config.json` ga saqlanadi
-- **Offline rejim** — internet yo'q bo'lsa, oxirgi keshlangan vaqtlar ko'rsatiladi
-- **Avtomatik ishga tushish** — `shell:startup` shortcut bilan har gal Windows yoqilganda ochiladi
-- **Toza dizayn** — Nunito shrifti, kirillcha o'zbek matn, chuqur yashil pastki bar, yumshoq aylanma burchaklar
+- **Avtomatik hisoblash usuli (`Get-MethodForCountry`):** 30 dan ortiq davlat nomlari (inglizcha, ruscha, o‘zbekcha lotin/kirill) bo‘yicha Aladhan API `method` kodini (`1`–`23`, standart holatda `3` — MWL) avtomatik tanlaydi.
+- **Kesh va oflayn rejim:** Vaqtlar `cache.json` ga saqlanadi (sana, shahar va davlat mos kelsa, API ga qayta so‘rov yubormaydi). Internet bo‘lmasa, pastki panel yashildan (`#1F8A5C`) sariqqa (`#E8A845`) o‘tib, `Интернет йўқ` yozuvini ko‘rsatadi va sanagichni yashiradi.
+- **Aniq sanagich (countdown):**
+  - `Қуёш` (Sunrise) ro‘yxatda ko‘rinadi, lekin faol namoz va sanagich hisoblashda chetlab o‘tiladi.
+  - Xuftondan keyin ertangi Bomdod uchun `+1 kun` bilan sanagich ishlaydi.
+  - `DispatcherTimer` har soniyada sana almashganini tekshirib, yarim tunda vaqtlarni avtomatik yangilaydi.
+- **Barqaror ishlash:** `Global\PrayerTimesWidgetSingleton_abu_y` Mutex orqali vidjet bir vaqtning o‘zida ikki marta ochilmaydi. API so‘rovlarida TLS 1.2 va 15 soniyalik timeout qo‘yilgan.
+- **Minimal va qulay interfeys:** Ramkasiz shaffof oyna, `Nunito` shrifti, raqamlar siljimaydigan `Tabular` rejimi, soyali dizayn va maxsus tugma shablonlari. Asosiy va sozlamalar oynalari sudraladigan (*draggable*); oxirgi joylashuv `config.json` da saqlanadi (birinchi ochilganda ekranning o‘ng-yuqori burchagida, 20 px chekka bilan turadi).
+- **Yashirin ishga tushish:** `start.vbs` konsol oynasisiz ishga tushiradi.
 
-## Bir qatorda o'rnatish
+## O‘rnatish va o‘chirish
 
-PowerShell ochib (Start menyuda **"Terminal"** yoki **"PowerShell"**) quyidagi qatorni yopishtiring va Enter bosing:
+1. **O‘rnatish / yangilash:** `install.ps1` ni ishga tushiring.
+   - Repozitoriyni `%TEMP%\namoz-install.zip` orqali yuklab olib, `%USERPROFILE%\PrayerWidget` papkasiga o‘rnatadi.
+   - Qayta o‘rnatishda `config.json` va `.git` papkasi saqlanib qoladi, eski `cache.json` tozalanadi.
+   - Ish stoli (*Desktop*) va *Startup* papkasida `Namoz.lnk` yorliqlarini yaratadi.
+2. **O‘chirish:** `uninstall.ps1` jarayonni to‘xtatadi, `Namoz.lnk` (hamda eski `Namoz vaqtlari.lnk`) yorliqlarini va `%USERPROFILE%\PrayerWidget` papkasini butunlay o‘chiradi.
 
-```powershell
-irm https://raw.githubusercontent.com/abuyahyo/namoz/main/install.ps1 | iex
-```
+## Sozlamalar (`config.json`)
 
-Shu zahoti vidjet yuklab olinadi, `%USERPROFILE%\PrayerWidget\` ga o'rnatiladi, Desktop va Startup'ga yorliqlar qo'shiladi va vidjet ishga tushadi. Hech narsa qo'lda qilish kerak emas.
+- **Shahar va davlat:** sozlamalar oynasida **inglizcha** kiriting (masalan: `Tashkent` / `Uzbekistan`, `Cairo` / `Egypt`). Standart qiymatlar: `Cairo` / `Egypt`.
+- **`Сақлаш`** bosilganda eski `cache.json` o‘chiriladi va yangi shahar vaqtlari darhol yuklanadi.
+- **Til:** `config.json` da `Lang` maydoni mavjud; hozircha o‘zbek kirill (`uz`) interfeysi qo‘shilgan.
 
-**Olib tashlash:**
-```powershell
-irm https://raw.githubusercontent.com/abuyahyo/namoz/main/uninstall.ps1 | iex
-```
+## Fayllar tuzilmasi
 
-## Talablar
-
-- Windows 10 / 11
-- PowerShell 5.1+ (Windows bilan birga keladi)
-- Internet (boshlang'ich va kunlik yangilanish uchun; offline rejimda oxirgi kesh ko'rsatiladi)
-
-## Qo'lda o'rnatish
-
-Agar avtomatik installer ishlatmoqchi bo'lmasangiz:
-
-1. [Release sahifasi](https://github.com/abuyahyo/namoz/releases/latest)dan **Source code (zip)** ni yuklang
-2. ZIP ichidagi papkani `%USERPROFILE%\PrayerWidget\` ga ochib qo'ying
-3. `start.vbs` ni ikki marta bosing
-
-## Foydalanish
-
-| Harakat | Natija |
-|---|---|
-| Sichqoncha bilan tortish | Vidjetni ko'chirish (joylashuv saqlanadi) |
-| `⚙` tugmasi | Sozlamalar — shahar / davlatni o'zgartirish |
-| `✕` tugmasi | Yopish |
-
-## Texnik tafsilotlar
-
-- **API:** [Aladhan](https://aladhan.com/prayer-times-api) `timingsByCity` endpoint
-- **Shrift:** [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License) — `fonts/Nunito.ttf` ichida
-- **Asosiy fayllar:**
-  - `widget.ps1` — asosiy WPF skript
-  - `start.vbs` — konsol ko'rinmaydigan launcher
-  - `make-icon.ps1` — `Намоз` ikona generatori (Nunito Black bilan PNG → ICO)
-  - `namoz.ico` — generatsiya qilingan dastur ikonasi
-  - `fonts/Nunito.ttf` — bundled variable font
+| Fayl | Vazifasi |
+| --- | --- |
+| `widget.ps1` | Asosiy WPF vidjet, Aladhan API, kesh, sanagich va sozlamalar oynasi |
+| `start.vbs` | PowerShell skriptini konsol oynasisiz ishga tushiruvchi yorliq |
+| `install.ps1` | Yuklab olish, yangilash, Desktop va Startup yorliqlarini yaratish |
+| `uninstall.ps1` | Vidjet va barcha yorliqlarni tozalab o‘chirish |
+| `make-icon.ps1` | Tashqi dastursiz WPF `DrawingVisual` bilan `namoz.ico` (`48/64/128/256 px`) yaratish |
+| `make-screenshot.ps1` | `cache.json` yoki Qohira namuna vaqtlaridan `screenshot.png` generatsiya qilish |
+| `fonts/` | `Nunito.ttf` shrifti va `OFL.txt` litsenziyasi |
 
 ## Litsenziya
 
-[MIT](LICENSE). Nunito shrifti uchun [SIL Open Font License](fonts/OFL.txt).
-
----
-
-## English
-
-A minimal always-on-top Windows widget showing Islamic prayer times for any city, with a live countdown to the next prayer and Sajda-inspired styling. Built with PowerShell + WPF — no runtime install required.
-
-**Features:** city/country settings dialog with auto calculation method, live HH:MM:SS countdown, active-prayer pill, position persistence, offline fallback, optional auto-start on Windows logon.
-
-**Setup:** clone to `%USERPROFILE%\PrayerWidget\`, run `start.vbs`. See above for the optional auto-start shortcut.
-
-**Stack:** Windows PowerShell 5.1+, WPF, Aladhan API, Nunito font (bundled).
-
-
-## Хавфсиз ўрнатиш ва муҳим эслатмалар
-
-- **Хавфсиз ўрнатиш:** интернетдан олинган скриптни тўғридан-тўғри ишга туширишдан олдин уни юклаб олиб, мазмунини кўриб чиқиш тавсия этилади.
-- **Вақтлар фарқи:** намоз вақтлари ҳисоблаш усулига қараб маҳаллий тақвимдан фарқ қилиши мумкин.
-- **Офлайн кэш:** интернет уланганда вақтлар кэшда янгиланади.
+Loyiha `LICENSE` faylida ko‘rsatilgan litsenziya asosida tarqatiladi. Shrift: `fonts/OFL.txt`.

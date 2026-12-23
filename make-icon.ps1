@@ -3,7 +3,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 $outDir = 'C:\Users\abu_y\PrayerWidget'
 $icoPath = Join-Path $outDir 'namoz.ico'
-$fontFamily = New-Object System.Windows.Media.FontFamily 'file:///C:/Users/abu_y/PrayerWidget/fonts/#Nunito'
+$fontUri = ([Uri]((Join-Path $PSScriptRoot 'fonts').TrimEnd('\') + '\')).AbsoluteUri + '#Nunito'
+$fontFamily = New-Object System.Windows.Media.FontFamily $fontUri
 
 function New-PngBytes([int]$size) {
     $dpi = 96
