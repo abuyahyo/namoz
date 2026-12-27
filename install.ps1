@@ -1,4 +1,4 @@
-﻿# Namoz prayer widget — one-line installer
+# Namoz prayer widget - one-line installer
 # Usage:
 #   irm https://raw.githubusercontent.com/abuyahyo/namoz/main/install.ps1 | iex
 
@@ -14,15 +14,15 @@ $TmpExtract = Join-Path $TmpRoot 'extract'
 function Step([string]$msg) {
     Write-Host ('  ' + $msg) -NoNewline -ForegroundColor Gray
 }
-function StepOk { Write-Host '  ✓' -ForegroundColor Green }
-function StepFail([string]$err) { Write-Host '  ✗' -ForegroundColor Red; Write-Host "    $err" -ForegroundColor Red }
+function StepOk { Write-Host ('  ' + [char]0x2713) -ForegroundColor Green }
+function StepFail([string]$err) { Write-Host ('  ' + [char]0x2717) -ForegroundColor Red; Write-Host "    $err" -ForegroundColor Red }
 function Remove-TemporaryFiles {
     Remove-Item $TmpRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host ''
 Write-Host '  Namoz vidjetini o''rnatish' -ForegroundColor Cyan
-Write-Host '  ──────────────────────────' -ForegroundColor DarkGray
+Write-Host ('  ' + ([char]0x2500).ToString() * 26) -ForegroundColor DarkGray
 Write-Host ''
 
 try {
@@ -38,7 +38,7 @@ try {
     }
     $CommitSha = $CommitSha.ToLowerInvariant()
     $ZipUrl = "https://github.com/$Repo/archive/$CommitSha.zip"
-    Write-Host "  ✓" -ForegroundColor Green
+    Write-Host ('  ' + [char]0x2713) -ForegroundColor Green
     Write-Host "    Tanlangan commit: $CommitSha" -ForegroundColor DarkGray
 
     # 2. Download an archive addressed by the exact, validated commit SHA.
@@ -137,14 +137,14 @@ try {
     } catch { StepFail $_.Exception.Message }
 
     Write-Host ''
-    Write-Host '  ✓ Namoz vidjeti muvaffaqiyatli o''rnatildi' -ForegroundColor Green
+    Write-Host ('  ' + [char]0x2713 + ' Namoz vidjeti muvaffaqiyatli o''rnatildi') -ForegroundColor Green
     Write-Host "  Commit: $CommitSha" -ForegroundColor DarkGray
     Write-Host ''
     Write-Host '  Joylashuv:        ' -NoNewline -ForegroundColor DarkGray; Write-Host $InstallDir
     Write-Host '  Ish stoli yorlig'': ' -NoNewline -ForegroundColor DarkGray; Write-Host 'Namoz'
     Write-Host '  Avtomatik ishga tushish: ' -NoNewline -ForegroundColor DarkGray; Write-Host 'Yoqilgan (Windows yoqilganida ochiladi)'
     Write-Host ''
-    Write-Host '  ⚙ tugmasini bosib shahar va davlatni sozlang.' -ForegroundColor Yellow
+    Write-Host ('  ' + [char]0x2699 + ' tugmasini bosib shahar va davlatni sozlang.') -ForegroundColor Yellow
     Write-Host ''
     Write-Host '  Olib tashlash uchun:' -ForegroundColor DarkGray
     Write-Host '    irm https://raw.githubusercontent.com/abuyahyo/namoz/main/uninstall.ps1 | iex' -ForegroundColor DarkGray
