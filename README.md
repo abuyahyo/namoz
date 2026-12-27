@@ -14,12 +14,12 @@ Windows ish stoli uchun **PowerShell + WPF** va **VBScript** asosida yaratilgan 
   - `DispatcherTimer` har soniyada sana almashganini tekshirib, yarim tunda vaqtlarni avtomatik yangilaydi.
 - **Barqaror ishlash:** `Global\PrayerTimesWidgetSingleton_abu_y` Mutex orqali vidjet bir vaqtning o‘zida ikki marta ochilmaydi. API so‘rovlarida TLS 1.2 va 15 soniyalik timeout qo‘yilgan.
 - **Minimal va qulay interfeys:** Ramkasiz shaffof oyna, `Nunito` shrifti, raqamlar siljimaydigan `Tabular` rejimi, soyali dizayn va maxsus tugma shablonlari. Asosiy va sozlamalar oynalari sudraladigan (*draggable*); oxirgi joylashuv `config.json` da saqlanadi (birinchi ochilganda ekranning o‘ng-yuqori burchagida, 20 px chekka bilan turadi).
-- **Yashirin ishga tushish:** `start.vbs` konsol oynasisiz ishga tushiradi.
+- **Yashirin ishga tushish:** `start.vbs` konsol oynasisiz ishga tushiradi; PowerShell xatolari o‘rnatma papkasidagi `startup.log` fayliga yoziladi.
 
 ## O‘rnatish va o‘chirish
 
 1. **O‘rnatish / yangilash:** `install.ps1` ni ishga tushiring.
-   - Repozitoriyni `%TEMP%\namoz-install.zip` orqali yuklab olib, `%USERPROFILE%\PrayerWidget` papkasiga o‘rnatadi.
+   - GitHub API orqali `main` ning joriy commit SHA sini aniqlaydi, aynan shu SHA manzilidagi arxivni yuklab olib, `%USERPROFILE%\PrayerWidget` papkasiga o‘rnatadi. Mavjud o‘rnatmani almashtirishdan oldin tasdiq so‘raydi.
    - Qayta o‘rnatishda `config.json` va `.git` papkasi saqlanib qoladi, eski `cache.json` tozalanadi.
    - Ish stoli (*Desktop*) va *Startup* papkasida `Namoz.lnk` yorliqlarini yaratadi.
 2. **O‘chirish:** `uninstall.ps1` jarayonni to‘xtatadi, `Namoz.lnk` (hamda eski `Namoz vaqtlari.lnk`) yorliqlarini va `%USERPROFILE%\PrayerWidget` papkasini butunlay o‘chiradi.
