@@ -1,0 +1,62 @@
+name: Build check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  powershell-check:
+    name: PowerShell syntax and required files
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse PowerShell scripts with Windows PowerShell
+        shell: powershell
+        run: |
+          $files = Get-ChildItem -Path . -Recurse -File -Filter '*.ps1'
+          if ($files.Count -eq 0) {
+            throw 'No PowerShell scripts found.'
+          }
+
+          $hasErrors = $false
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName,
+              [ref]$tokens,
+              [ref]$parseErrors
+            )
+            foreach ($parseError in $parseErrors) {
+              Write-Output ('{0}:{1}:{2}: {3}' -f $file.Name, $parseError.Extent.StartLineNumber, $parseError.Extent.StartColumnNumber, $parseError.Message)
+              $hasErrors = $true
+            }
+          }
+
+          if ($hasErrors) {
+            throw 'PowerShell syntax errors were found.'
+          }
+          Write-Output ("Successfully parsed {0} PowerShell scripts." -f $files.Count)
+
+      - name: Check required source and asset files
+        shell: powershell
+        run: |
+          $required = @(
+            'widget.ps1',
+            'install.ps1',
+            'uninstall.ps1',
+            'start.vbs',
+            'namoz.ico',
+            'fonts/Nunito.ttf'
+          )
+          foreach ($path in $required) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Required file is missing: $path"
+            }
+          }
